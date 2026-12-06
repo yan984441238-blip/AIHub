@@ -1,0 +1,29 @@
+name: AIHub
+options:
+  bundleIdPrefix: com.local
+  deploymentTarget:
+    iOS: "15.0"
+targets:
+  AIHub:
+    type: application
+    platform: iOS
+    deploymentTarget: "15.0"
+    sources:
+      - path: AIHub
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.local.aihub
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        INFOPLIST_VALUES:
+          CFBundleDisplayName: AIHub
+          UILaunchScreen: {}
+          UISupportedInterfaceOrientations:
+            - UIInterfaceOrientationPortrait
+            - UIInterfaceOrientationLandscapeLeft
+            - UIInterfaceOrientationLandscapeRight
+          NSAppTransportSecurity:
+            NSAllowsArbitraryLoads: true
+          NSCameraUsageDescription: "用于网页上传图片或拍照"
+          NSPhotoLibraryUsageDescription: "用于网页上传图片"
+          NSMicrophoneUsageDescription: "用于网页语音输入"
