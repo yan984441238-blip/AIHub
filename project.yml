@@ -12,6 +12,7 @@ targets:
       - path: AIHub
     settings:
       base:
+        GENERATE_INFOPLIST_FILE: YES
         PRODUCT_BUNDLE_IDENTIFIER: com.local.aihub
         MARKETING_VERSION: "1.0.0"
         CURRENT_PROJECT_VERSION: "1"
