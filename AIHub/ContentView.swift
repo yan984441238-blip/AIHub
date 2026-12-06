@@ -3,20 +3,38 @@ import SwiftUI
 struct ContentView: View {
     @StateObject private var siteStore = AISiteStore()
     @StateObject private var webStore = WebViewStore()
+    @State private var showSitePicker = false
     @State private var showManageSheet = false
     @State private var showAddAlert = false
     @State private var newName = ""
     @State private var newURL = ""
 
+    private var currentSite: AISite {
+        siteStore.sites.first(where: { $0.id == siteStore.selectedSiteID }) ?? siteStore.sites[0]
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             topBar
             Divider()
-            ZStack {
+            ZStack(alignment: .top) {
                 ForEach(siteStore.sites) { site in
                     WebViewWrapper(webView: webStore.webView(for: site))
                         .opacity(site.id == siteStore.selectedSiteID ? 1 : 0)
                         .allowsHitTesting(site.id == siteStore.selectedSiteID)
+                }
+
+                if showSitePicker {
+                    Color.black.opacity(0.25)
+                        .ignoresSafeArea()
+                        .onTapGesture {
+                            withAnimation(.easeInOut(duration: 0.2)) {
+                                showSitePicker = false
+                            }
+                        }
+
+                    sitePickerGrid
+                        .transition(.move(edge: .top).combined(with: .opacity))
                 }
             }
         }
@@ -40,30 +58,30 @@ struct ContentView: View {
 
     private var topBar: some View {
         HStack(spacing: 8) {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach(siteStore.sites) { site in
-                        Button {
-                            siteStore.selectedSiteID = site.id
-                        } label: {
-                            HStack(spacing: 4) {
-                                Image(systemName: site.icon)
-                                    .font(.caption)
-                                Text(site.name)
-                                    .font(.subheadline.weight(.medium))
-                            }
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 6)
-                            .background(site.id == siteStore.selectedSiteID ? Color.accentColor : Color(.secondarySystemBackground))
-                            .foregroundColor(site.id == siteStore.selectedSiteID ? .white : .primary)
-                            .cornerRadius(14)
-                        }
-                    }
+            Button {
+                withAnimation(.easeInOut(duration: 0.2)) {
+                    showSitePicker.toggle()
                 }
-                .padding(.horizontal, 8)
+            } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: currentSite.icon)
+                        .font(.caption)
+                    Text(currentSite.name)
+                        .font(.subheadline.weight(.semibold))
+                    Image(systemName: showSitePicker ? "chevron.up" : "chevron.down")
+                        .font(.caption2)
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
+                .background(Color.accentColor)
+                .foregroundColor(.white)
+                .cornerRadius(14)
             }
+            .padding(.leading, 10)
 
-            HStack(spacing: 12) {
+            Spacer()
+
+            HStack(spacing: 14) {
                 Button { webStore.goBack(siteID: siteStore.selectedSiteID) } label: {
                     Image(systemName: "chevron.left")
                 }
@@ -77,11 +95,44 @@ struct ContentView: View {
                     Image(systemName: "slider.horizontal.3")
                 }
             }
-            .padding(.trailing, 10)
+            .padding(.trailing, 12)
             .font(.system(size: 16))
         }
         .padding(.vertical, 6)
         .background(Color(.systemBackground))
+    }
+
+    private var sitePickerGrid: some View {
+        let columns = [GridItem(.adaptive(minimum: 95), spacing: 10)]
+        return LazyVGrid(columns: columns, spacing: 10) {
+            ForEach(siteStore.sites) { site in
+                Button {
+                    siteStore.selectedSiteID = site.id
+                    withAnimation(.easeInOut(duration: 0.2)) {
+                        showSitePicker = false
+                    }
+                } label: {
+                    VStack(spacing: 6) {
+                        Image(systemName: site.icon)
+                            .font(.system(size: 18))
+                        Text(site.name)
+                            .font(.caption.weight(.medium))
+                            .lineLimit(1)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 10)
+                    .background(site.id == siteStore.selectedSiteID ? Color.accentColor : Color(.secondarySystemBackground))
+                    .foregroundColor(site.id == siteStore.selectedSiteID ? .white : .primary)
+                    .cornerRadius(12)
+                }
+            }
+        }
+        .padding(12)
+        .background(Color(.systemBackground))
+        .cornerRadius(16)
+        .shadow(color: Color.black.opacity(0.15), radius: 10, x: 0, y: 4)
+        .padding(.horizontal, 10)
+        .padding(.top, 8)
     }
 }
 
